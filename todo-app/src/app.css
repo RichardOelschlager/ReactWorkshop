@@ -1,0 +1,17 @@
+:root { --sidebar-w: 220px; --max-w: 980px; }
+html, body, #root { height: 100%; }
+.app-shell { min-height: 100vh; background: #f7f7f7; }
+.sidebar {
+  width: var(--sidebar-w);
+  border-right: 2px solid #e6e6e6;
+  background: #fff;
+}
+.sidebar .nav-link { color: #333; }
+.sidebar .nav-link:hover { background: #f5f5f5; }
+.main { margin-left: var(--sidebar-w); }
+.container-fixed { max-width: var(--max-w); }
+.card-ghost { border: 2px solid #cfcfcf; background: #fff; }
+.input-like { border: 2px solid #cfcfcf !important; }
+.btn-ghost { border: 2px solid #cfcfcf; background: #fafafa; }
+.todo-attachments img { width: 28px; height: 28px; object-fit: cover; border: 1px solid #ddd; border-radius: 4px; }
+hr.hair { border: 0; border-top: 2px solid #cfcfcf; margin: 1rem 0 1.5rem; }
