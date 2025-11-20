@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 
-function formatDate(dt) {
+function formatDate(d) {
   try {
-    return new Date(dt).toISOString().slice(0, 10);
+    return new Date(d).toISOString().slice(0, 10);
   } catch {
     return "";
   }
@@ -10,15 +10,41 @@ function formatDate(dt) {
 
 function TodoItem({ item, onToggle, onDelete, onEdit }) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ ...item });
+  const [draft, setDraft] = useState({
+    title: item.title,
+    description: item.description,
+    due: item.due,
+    assignee: item.assignee || "",
+  });
 
-  const handleSave = () => {
-    onEdit(item.id, draft);
+  const changeField = (key, value) =>
+    setDraft((prev) => ({ ...prev, [key]: value }));
+
+  const save = () => {
+    const title = draft.title.trim();
+    const description = draft.description.trim();
+    const due = draft.due;
+    if (!title || !description || !due) {
+      // simple required validation when editing
+      return;
+    }
+    onEdit(item.id, {
+      ...item,
+      title,
+      description,
+      due,
+      assignee: draft.assignee,
+    });
     setEditing(false);
   };
 
-  const handleCancel = () => {
-    setDraft({ ...item });
+  const cancel = () => {
+    setDraft({
+      title: item.title,
+      description: item.description,
+      due: item.due,
+      assignee: item.assignee || "",
+    });
     setEditing(false);
   };
 
@@ -27,43 +53,42 @@ function TodoItem({ item, onToggle, onDelete, onEdit }) {
       <div className="card-body">
         <div className="d-flex align-items-start justify-content-between">
           <div className="me-3 flex-grow-1">
-            {/* Editable or read mode */}
             {editing ? (
               <>
-                <div className="mb-2">
-                  <input
-                    className="form-control form-control-sm mb-2"
-                    value={draft.title}
-                    onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                  />
-                  <textarea
-                    className="form-control form-control-sm"
-                    rows={2}
-                    value={draft.description}
-                    onChange={(e) =>
-                      setDraft({ ...draft, description: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="row g-2 small">
+                <input
+                  className="form-control form-control-sm mb-2"
+                  value={draft.title}
+                  onChange={(e) => changeField("title", e.target.value)}
+                  placeholder="Title"
+                />
+                <textarea
+                  className="form-control form-control-sm mb-2"
+                  rows={2}
+                  value={draft.description}
+                  onChange={(e) =>
+                    changeField("description", e.target.value)
+                  }
+                  placeholder="Description"
+                />
+                <div className="row g-2">
                   <div className="col-md-6">
-                    <label className="form-label mb-1">Due Date</label>
+                    <label className="form-label mb-1 small">Due Date</label>
                     <input
                       type="date"
                       className="form-control form-control-sm"
                       value={draft.due}
-                      onChange={(e) => setDraft({ ...draft, due: e.target.value })}
+                      onChange={(e) => changeField("due", e.target.value)}
                     />
                   </div>
                   <div className="col-md-6">
-                    <label className="form-label mb-1">Assignee</label>
+                    <label className="form-label mb-1 small">
+                      Assignee (optional)
+                    </label>
                     <input
-                      type="text"
                       className="form-control form-control-sm"
                       value={draft.assignee}
                       onChange={(e) =>
-                        setDraft({ ...draft, assignee: e.target.value })
+                        changeField("assignee", e.target.value)
                       }
                     />
                   </div>
@@ -89,7 +114,9 @@ function TodoItem({ item, onToggle, onDelete, onEdit }) {
                   </button>
                   <strong
                     className={
-                      item.completed ? "text-muted text-decoration-line-through" : ""
+                      item.completed
+                        ? "text-muted text-decoration-line-through"
+                        : ""
                     }
                   >
                     {item.title}
@@ -117,9 +144,12 @@ function TodoItem({ item, onToggle, onDelete, onEdit }) {
                   </span>
                 </div>
 
+                {/* Attachments preview (optional) */}
                 {item.attachments?.length > 0 && (
                   <div className="d-flex align-items-center gap-2 mt-2">
-                    <button className="btn btn-ghost btn-sm"># attachments</button>
+                    <button className="btn btn-ghost btn-sm">
+                      # attachments
+                    </button>
                     <div className="todo-attachments d-flex align-items-center gap-1">
                       {item.attachments.map((a, idx) => (
                         <img key={idx} src={a.url} alt={a.name} title={a.name} />
@@ -136,16 +166,16 @@ function TodoItem({ item, onToggle, onDelete, onEdit }) {
             {editing ? (
               <>
                 <button
-                  className="btn btn-ghost btn-sm text-success"
-                  onClick={handleSave}
+                  className="btn btn-outline-success btn-sm"
                   title="Save"
+                  onClick={save}
                 >
                   <i className="bi bi-check-lg" />
                 </button>
                 <button
-                  className="btn btn-ghost btn-sm text-secondary"
-                  onClick={handleCancel}
+                  className="btn btn-outline-secondary btn-sm"
                   title="Cancel"
+                  onClick={cancel}
                 >
                   <i className="bi bi-x-lg" />
                 </button>
@@ -153,21 +183,21 @@ function TodoItem({ item, onToggle, onDelete, onEdit }) {
             ) : (
               <>
                 <button
-                  className="btn btn-ghost btn-sm"
+                  className="btn btn-outline-primary btn-sm"
                   title="Edit"
                   onClick={() => setEditing(true)}
                 >
                   <i className="bi bi-pencil" />
                 </button>
                 <button
-                  className="btn btn-ghost btn-sm text-success"
+                  className="btn btn-outline-success btn-sm"
                   title="Complete"
                   onClick={() => onToggle(item.id)}
                 >
                   <i className="bi bi-check2-circle" />
                 </button>
                 <button
-                  className="btn btn-ghost btn-sm text-danger"
+                  className="btn btn-outline-danger btn-sm"
                   title="Delete"
                   onClick={() => onDelete(item.id)}
                 >
@@ -190,6 +220,7 @@ export default function TodoList({ items, onToggle, onDelete, onEdit }) {
       </div>
     );
   }
+
   return (
     <div>
       {items.map((it) => (

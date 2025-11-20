@@ -33,44 +33,44 @@ export default function App() {
     );
   }, [todos, search]);
 
+  // ----- Actions ----------------------------------------------------
 
-  // Add a new todo from TaskForm draft
-  const addTodo = async (draft) => {
+  const addTodo = (draft) => {
     const id = Date.now();
-    const atts = await Promise.all(
-      (draft.attachments || []).map(async (file) => ({
+
+    const attachments =
+      draft.attachments?.map((file) => ({
         name: file.name,
         url: URL.createObjectURL(file),
         type: file.type,
-      }))
-    );
+      })) ?? [];
+
     const item = {
       id,
       title: draft.title.trim(),
       description: draft.description.trim(),
-      due: draft.due || "",
+      due: draft.due,
       assignee: draft.assignee?.startsWith("—") ? "" : draft.assignee || "",
-      attachments: atts,
+      attachments,
       createdAt: new Date(),
       completed: false,
     };
+
     setTodos((prev) => [item, ...prev]);
   };
 
-  // Toggle completion
-  const toggle = (id) =>
+  const toggleCompleted = (id) =>
     setTodos((prev) =>
       prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
 
-  // Delete a todo
-  const remove = (id) => setTodos((prev) => prev.filter((t) => t.id !== id));
+  const removeTodo = (id) =>
+    setTodos((prev) => prev.filter((t) => t.id !== id));
 
-  // Edit/save a todo (from editable row)
   const editTask = (id, newData) =>
     setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, ...newData } : t)));
 
-  // ------------------------------------------------------------------
+  // -----------------------------------------------------------------
 
   return (
     <div className="app-shell d-flex">
@@ -78,15 +78,12 @@ export default function App() {
 
       <div className="main flex-grow-1">
         <div className="container container-fixed py-4">
-          {/* Top search bar matching the wireframe */}
           <TopSearch value={search} onChange={setSearch} />
 
           <hr className="hair" />
 
-          {/* Big form card (title, description, due, assignee, attachments) */}
           <TaskForm people={people} onAdd={addTodo} />
 
-          {/* Todos section */}
           <div className="mt-4">
             <div className="d-flex align-items-center justify-content-between mb-2">
               <h5 className="mb-0">Todos</h5>
@@ -105,8 +102,8 @@ export default function App() {
 
             <TodoList
               items={filtered}
-              onToggle={toggle}
-              onDelete={remove}
+              onToggle={toggleCompleted}
+              onDelete={removeTodo}
               onEdit={editTask}
             />
           </div>
